@@ -1,8 +1,8 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { IconClose, IconFilter, IconSearch } from './icons';
-import { Select } from './Select';
 import type { Source } from '../types';
 import { SOURCE_CATEGORY_LABELS } from '../utils/format';
+import { IconClose, IconFilter, IconSearch } from './icons';
+import { Select } from './Select';
 
 interface FilterToolbarProps {
   selectedCategory: string;
@@ -140,7 +140,7 @@ export const FilterToolbar: React.FC<FilterToolbarProps> = ({
     });
 
   const chipBase =
-    'flex h-9 shrink-0 cursor-pointer items-center rounded-full px-3.5 text-[13px] whitespace-nowrap transition-colors';
+    'flex h-10 shrink-0 cursor-pointer items-center rounded-full px-4 text-[14px] md:h-9 md:px-3.5 md:text-[13px] whitespace-nowrap transition-colors';
 
   return (
     <div className="mb-2 space-y-3">
@@ -226,10 +226,17 @@ export const FilterToolbar: React.FC<FilterToolbarProps> = ({
 
             {panelOpen && (
               <div
+                aria-hidden="true"
+                onClick={() => setPanelOpen(false)}
+                className="bg-scrim/50 fade-in fixed inset-0 z-40 md:hidden"
+              />
+            )}
+            {panelOpen && (
+              <div
                 id={panelId}
                 role="dialog"
                 aria-label="Bộ lọc"
-                className="border-rule bg-surface shadow-ink/10 absolute top-full right-0 z-40 mt-2 flex max-h-[calc(100dvh-var(--app-header-h)-var(--app-tabbar-h)-8rem)] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border shadow-lg"
+                className="bg-surface sheet-in md:border-rule md:shadow-ink/10 fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col overflow-hidden rounded-t-3xl pb-[env(safe-area-inset-bottom,0px)] shadow-2xl md:absolute md:inset-x-auto md:top-full md:right-0 md:bottom-auto md:z-40 md:mt-2 md:max-h-[calc(100dvh-var(--app-header-h)-8rem)] md:w-[22rem] md:rounded-2xl md:border md:pb-0 md:shadow-lg"
               >
                 <div className="no-scrollbar space-y-4 overflow-y-auto p-4">
                   <div className="grid grid-cols-2 gap-3">
@@ -313,7 +320,7 @@ export const FilterToolbar: React.FC<FilterToolbarProps> = ({
                   </button>
                   <button
                     onClick={closePanel}
-                    className="bg-primary hover:bg-primary-hover h-8 cursor-pointer rounded-full px-4 text-[13px] font-semibold text-white transition-colors"
+                    className="bg-primary hover:bg-primary-hover h-11 cursor-pointer rounded-full px-6 text-[14px] font-semibold text-white transition-colors md:h-8 md:px-4 md:text-[13px]"
                   >
                     Xong
                   </button>

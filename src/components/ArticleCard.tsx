@@ -1,4 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
+import type { Article } from '../types';
+import { downloadMarkdownFile, generateArticleMarkdown } from '../utils/markdownExport';
+import { scoreTier } from '../utils/score';
 import {
   IconBookmark,
   IconDownload,
@@ -8,9 +11,6 @@ import {
   IconThumbsDown,
   IconThumbsUp,
 } from './icons';
-import type { Article } from '../types';
-import { generateArticleMarkdown, downloadMarkdownFile } from '../utils/markdownExport';
-import { scoreTier } from '../utils/score';
 import { ScoreBadge } from './ScoreBadge';
 
 interface ArticleCardProps {
@@ -24,7 +24,7 @@ interface ArticleCardProps {
 }
 
 const iconButton =
-  'relative z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full transition-colors';
+  'relative z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full transition-colors pointer-coarse:h-11 pointer-coarse:w-11 active:bg-wash';
 
 export const ArticleCard: React.FC<ArticleCardProps> = React.memo(
   ({
@@ -68,7 +68,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = React.memo(
 
     return (
       <article
-        className={`group relative py-5 ${article.is_read ? 'opacity-75 hover:opacity-100' : ''}`}
+        className={`group active:bg-wash/60 relative -mx-4 px-4 py-5 transition-colors sm:mx-0 sm:px-0 sm:active:bg-transparent ${article.is_read ? 'opacity-75 hover:opacity-100' : ''}`}
       >
         <div className="min-w-0">
           <h2
@@ -138,7 +138,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = React.memo(
               {article.is_read && <span>Đã đọc</span>}
             </div>
 
-            <div className="-mr-2 flex shrink-0 items-center">
+            <div className="-mr-2.5 flex shrink-0 items-center">
               <button
                 onClick={(e) => onToggleBookmark(article.id, article.is_bookmarked, e)}
                 className={`${iconButton} ${

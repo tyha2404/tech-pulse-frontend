@@ -1,10 +1,19 @@
-import React, { Suspense, lazy } from 'react';
-import { IconBookmark, IconClose, IconDownload, IconEye, IconEyeOff, IconSpinner } from './icons';
-import type { Article } from '../types';
-import { generateArticleMarkdown, downloadMarkdownFile } from '../utils/markdownExport';
+import React, { Suspense, lazy, useState } from 'react';
 import { exportArticleMarkdown } from '../api';
+import type { Article } from '../types';
+import { downloadMarkdownFile, generateArticleMarkdown } from '../utils/markdownExport';
+import {
+  IconBook,
+  IconBookmark,
+  IconClose,
+  IconDownload,
+  IconEye,
+  IconEyeOff,
+  IconSpinner,
+} from './icons';
 import { ScoreBadge } from './ScoreBadge';
 
+const ReaderView = lazy(() => import('./ReaderView').then((m) => ({ default: m.ReaderView })));
 const ArticleModalTabs = lazy(() =>
   import('./ArticleModalTabs').then((m) => ({ default: m.ArticleModalTabs }))
 );
@@ -30,6 +39,7 @@ export const ArticleModal: React.FC<ArticleModalProps> = ({
   onSelectRelatedArticle,
   onArticleUpdated,
 }) => {
+  const [reading, setReading] = useState(false);
   const handleQuickExport = async () => {
     try {
       let md = '';
@@ -49,19 +59,19 @@ export const ArticleModal: React.FC<ArticleModalProps> = ({
 
   const title = article.vietnamese_title || article.title;
   const headerButton =
-    'flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[13px] font-medium transition-colors sm:px-3';
+    'flex h-11 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[13px] font-medium transition-colors sm:px-3';
 
   return (
     <div
       onClick={onClose}
-      className="bg-scrim/50 fixed inset-0 z-50 flex items-end justify-center p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      className="bg-scrim/50 fade-in fixed inset-0 z-50 flex items-end justify-center p-0 backdrop-blur-xs sm:items-center sm:p-4"
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="article-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="bg-paper shadow-ink/20 flex h-[100dvh] w-full max-w-3xl cursor-default flex-col overflow-hidden shadow-2xl sm:h-auto sm:max-h-[92vh] sm:rounded-2xl"
+        className="bg-paper sheet-in shadow-ink/20 flex h-[100dvh] w-full max-w-3xl cursor-default flex-col overflow-hidden shadow-2xl sm:h-auto sm:max-h-[92vh] sm:rounded-2xl"
       >
         <div
           style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 0.75rem)' }}
@@ -125,6 +135,13 @@ export const ArticleModal: React.FC<ArticleModalProps> = ({
               <span className="text-ink-2 font-medium">{article.source_name || 'Bản tin'}</span>
               <span>{article.reading_time_minutes || 1} phút đọc</span>
             </p>
+            <button
+              onClick={() => setReading(true)}
+              className="bg-primary hover:bg-primary-hover mt-3.5 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-white transition-colors active:scale-[0.98] sm:w-auto sm:px-6"
+            >
+              <IconBook className="h-5 w-5" />
+              Đọc toàn bài
+            </button>
           </div>
         </div>
 
@@ -153,6 +170,13 @@ export const ArticleModal: React.FC<ArticleModalProps> = ({
           </Suspense>
         </div>
       </div>
+      {reading && (
+        <Suspense fallback={null}>
+          <div onClick={(e) => e.stopPropagation()}>
+            <ReaderView article={article} onClose={() => setReading(false)} />
+          </div>
+        </Suspense>
+      )}
     </div>
   );
 };

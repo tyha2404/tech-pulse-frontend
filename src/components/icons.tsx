@@ -274,3 +274,17 @@ export const IconMonitor = createIcon(
     <path d="M12 16v3.5M8.5 19.5h7" />
   </>
 );
+
+/** Đọc bài: sách mở */
+export const IconBook = createIcon(
+  'IconBook',
+  <>
+    <path d="M12 6.5C10.4 5.3 8 4.75 4.5 4.75v13c3.5 0 5.9.55 7.5 1.75 1.6-1.2 4-1.75 7.5-1.75v-13c-3.5 0-5.9.55-7.5 1.75Z" />
+    <path d="M12 6.5v13" />
+  </>
+);
+
+export const IconChevronLeft = createIcon(
+  'IconChevronLeft',
+  <path d="m14.5 5.5-6.5 6.5 6.5 6.5" />
+);

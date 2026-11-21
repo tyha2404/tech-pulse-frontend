@@ -272,3 +272,98 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* ---- Touch / PWA behaviour (iPhone standalone) ---- */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+a,
+[role='button'],
+summary {
+  touch-action: manipulation;
+}
+@media (pointer: coarse) {
+  button,
+  [role='tab'],
+  [role='radio'] {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+/* Stop the page itself rubber-banding sideways/behind sheets while a sheet is open */
+body:has([aria-modal='true']) {
+  overflow: hidden;
+}
+
+/* Sheets answer a tap, so they may move: slide up from the bottom edge */
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.sheet-in {
+  animation: sheet-in 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.fade-in {
+  animation: fade-in 0.2s ease-out;
+}
+@media (min-width: 640px) {
+  .sheet-in {
+    animation: fade-in 0.15s ease-out;
+  }
+}
+
+/* ---- Reader mode: e-reader palettes, deliberately outside the feed's tokens ---- */
+.reader {
+  background: var(--r-bg);
+  color: var(--r-fg);
+}
+.reader[data-rt='white'] {
+  --r-bg: #ffffff;
+  --r-fg: #1a1a1a;
+  --r-muted: #6b6b6b;
+  --r-rule: #e4e4e4;
+  --r-ui: #f1f1f1;
+}
+.reader[data-rt='paper'] {
+  --r-bg: #f3ead7;
+  --r-fg: #3a2f22;
+  --r-muted: #8a7a62;
+  --r-rule: #dfd2b6;
+  --r-ui: #eadfc6;
+}
+.reader[data-rt='gray'] {
+  --r-bg: #dedcd6;
+  --r-fg: #25241f;
+  --r-muted: #6a685f;
+  --r-rule: #c8c5bc;
+  --r-ui: #d1cfc8;
+}
+.reader[data-rt='night'] {
+  --r-bg: #121212;
+  --r-fg: #c9c6bf;
+  --r-muted: #82807a;
+  --r-rule: #2a2a2a;
+  --r-ui: #1e1e1e;
+}
+.reader-flow p,
+.reader-flow h2 {
+  orphans: 2;
+  widows: 2;
+}
+.reader-flow h2 {
+  break-after: avoid;
+}
