@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   API_BASE_URL,
+  deleteVideo,
   getVideoStatus,
   listVideos,
   resendVideoToTelegram,
@@ -15,6 +16,7 @@ import {
   IconRefresh,
   IconSend,
   IconSpinner,
+  IconTrash,
   IconVideo,
 } from './icons';
 import { primaryButton, secondaryButton, sectionHeading } from '../utils/ui';
@@ -41,6 +43,9 @@ export const VideoStudioView: React.FC<VideoStudioViewProps> = ({ notify }) => {
   const [reuseUsed, setReuseUsed] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [resendingId, setResendingId] = useState<number | null>(null);
+  const [confirmId, setConfirmId] = useState<number | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [brokenIds, setBrokenIds] = useState<Set<number>>(new Set());
 
   const loadVideos = useCallback(async () => {
     try {
@@ -141,6 +146,20 @@ export const VideoStudioView: React.FC<VideoStudioViewProps> = ({ notify }) => {
     }
   };
 
+  const handleDelete = async (id: number) => {
+    setDeletingId(id);
+    try {
+      await deleteVideo(id);
+      setVideos((prev) => prev?.filter((v) => v.id !== id) ?? prev);
+      setConfirmId(null);
+      notify('Đã xoá video.');
+    } catch {
+      notify('Không xoá được video. Kiểm tra backend đang chạy.', 'error');
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   const handleResend = async (id: number) => {
     setResendingId(id);
     try {
@@ -158,7 +177,7 @@ export const VideoStudioView: React.FC<VideoStudioViewProps> = ({ notify }) => {
   return (
     <div>
       <PageHeader
-        title="Video TikTok"
+        title="Video"
         description={description}
         actions={
           <button onClick={handleStart} disabled={starting || running} className={primaryButton}>
@@ -238,14 +257,21 @@ export const VideoStudioView: React.FC<VideoStudioViewProps> = ({ notify }) => {
           <ul className="divide-rule border-rule divide-y border-y">
             {videos.map((v) => (
               <li key={v.id} className="flex flex-col gap-5 py-6 sm:flex-row">
-                <video
-                  src={`${API_BASE_URL}${v.url}`}
-                  controls
-                  preload="metadata"
-                  playsInline
-                  aria-label={`Video tạo ${formatRelativeTime(v.created_at)}`}
-                  className="bg-ink aspect-9/16 w-42 shrink-0 rounded-lg object-cover"
-                />
+                {brokenIds.has(v.id) ? (
+                  <div className="bg-wash text-muted flex aspect-9/16 w-42 shrink-0 items-center justify-center rounded-lg p-4 text-center text-[13px]">
+                    Không phát được video này. Hãy tải về để xem, hoặc xoá và tạo lại.
+                  </div>
+                ) : (
+                  <video
+                    src={`${API_BASE_URL}${v.url}`}
+                    controls
+                    preload="metadata"
+                    playsInline
+                    onError={() => setBrokenIds((prev) => new Set(prev).add(v.id))}
+                    aria-label={`Video tạo ${formatRelativeTime(v.created_at)}`}
+                    className="bg-ink aspect-9/16 w-42 shrink-0 self-center rounded-lg object-cover sm:self-start"
+                  />
+                )}
 
                 <div className="min-w-0 flex-1">
                   <p className="text-muted text-[13px]">
@@ -315,13 +341,47 @@ export const VideoStudioView: React.FC<VideoStudioViewProps> = ({ notify }) => {
                     </ol>
                   )}
 
-                  <a
-                    href={`${API_BASE_URL}${v.url}`}
-                    download={v.file}
-                    className={`${secondaryButton} mt-4`}
-                  >
-                    <IconDownload className="h-4 w-4" /> Tải video
-                  </a>
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <a
+                      href={`${API_BASE_URL}${v.url}?download=1`}
+                      download={v.file}
+                      className={secondaryButton}
+                    >
+                      <IconDownload className="h-4 w-4" /> Tải video
+                    </a>
+                    {confirmId === v.id ? (
+                      <>
+                        <button
+                          onClick={() => void handleDelete(v.id)}
+                          disabled={deletingId === v.id}
+                          className="bg-danger-solid inline-flex h-10 cursor-pointer items-center gap-2 rounded-full px-4 text-[14px] font-semibold text-white disabled:cursor-wait disabled:opacity-70"
+                        >
+                          {deletingId === v.id && <IconSpinner className="h-4 w-4 animate-spin" />}
+                          Xoá hẳn
+                        </button>
+                        <button
+                          onClick={() => setConfirmId(null)}
+                          disabled={deletingId === v.id}
+                          className={secondaryButton}
+                        >
+                          Giữ lại
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        onClick={() => setConfirmId(v.id)}
+                        className="text-danger-700 hover:bg-danger-50 inline-flex h-10 cursor-pointer items-center gap-2 rounded-full px-4 text-[14px] font-medium transition-colors"
+                      >
+                        <IconTrash className="h-4 w-4" /> Xoá video
+                      </button>
+                    )}
+                  </div>
+                  {confirmId === v.id && (
+                    <p className="text-muted mt-2 text-[13px]">
+                      Xoá file video và caption. Các bài trong video này sẽ được dùng lại cho video
+                      mới.
+                    </p>
+                  )}
                 </div>
               </li>
             ))}

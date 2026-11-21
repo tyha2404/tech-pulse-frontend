@@ -151,3 +151,7 @@ export async function resendVideoToTelegram(
   const res = await apiClient.post<{ success: boolean; message: string }>(`/videos/${id}/telegram`);
   return res.data;
 }
+
+export async function deleteVideo(id: number): Promise<void> {
+  await apiClient.delete(`/videos/${id}`);
+}
